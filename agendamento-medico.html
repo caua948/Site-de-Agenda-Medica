@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Painel do Médico - Clínica Informatica Saudável</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --dourado: #D4AF37;
+      --dourado-escuro: #B8941F;
+      --dourado-claro: #F0E68C;
+      --branco: #FFFFFF;
+      --fundo: #F8F9FA;
+      --texto: #2C3E50;
+      --texto-claro: #5A6C7D;
+      --cinza-claro: #E9ECEF;
+      --verde: #27AE60;
+      --amarelo: #F39C12;
+      --vermelho: #E74C3C;
+      --azul: #3498DB;
+      --roxo: #9B59B6;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--fundo);
+      color: var(--texto);
+      line-height: 1.6;
+    }
+
+    .header {
+      background: var(--branco);
+      box-shadow: 0 2px 20px rgba(0,0,0,0.08);
+      position: sticky;
+      top: 0;
+      z-index: 1000;
+    }
+
+    .header-content {
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 20px 30px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-icon {
+      width: 45px;
+      height: 45px;
+      background: linear-gradient(135deg, var(--dourado), var(--dourado-escuro));
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 24px;
+      font-weight: bold;
+    }
+
+    .logo-text h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--dourado-escuro);
+      font-weight: 700;
+    }
+
+    .logo-text p {
+      font-size: 0.75rem;
+      color: var(--texto-claro);
+      margin-top: -3px;
+    }
+
+    .user-info {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+    }
+
+    .notifications {
+      position: relative;
+      cursor: pointer;
+    }
+
+    .notification-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--fundo);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      transition: all 0.3s;
+    }
+
+    .notification-icon:hover {
+      background: var(--dourado-claro);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      width: 20px;
+      height: 20px;
+      background: var(--vermelho);
+      color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: bold;
+    }
+
+    .doctor-profile {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .doctor-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--dourado-claro), var(--dourado));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      font-size: 18px;
+      border: 3px solid white;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .doctor-details h3 {
+      font-size: 1rem;
+      color: var(--texto);
+    }
+
+    .doctor-details p {
+      font-size: 0.85rem;
+      color: var(--texto-claro);
+    }
+
+    .logout-btn {
+      padding: 10px 20px;
+      background: transparent;
+      border: 2px solid var(--cinza-claro);
+      border-radius: 8px;
+      color: var(--texto);
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+    }
+
+    .logout-btn:hover {
+      border-color: var(--vermelho);
+      color: var(--vermelho);
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: 90px;
+      width: 280px;
+      height: calc(100vh - 90px);
+      background: white;
+      box-shadow: 2px 0 20px rgba(0,0,0,0.05);
+      padding: 30px 0;
+      overflow-y: auto;
+    }
+
+    .sidebar-menu {
+      list-style: none;
+    }
+
+    .sidebar-menu li {
+      margin-bottom: 5px;
+    }
+
+    .menu-item {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      padding: 15px 30px;
+      color: var(--texto);
+      text-decoration: none;
+      transition: all 0.3s;
+      cursor: pointer;
+      border-left: 4px solid transparent;
+    }
+
+    .menu-item:hover {
+      background: rgba(212,175,55,0.05);
+      border-left-color: var(--dourado);
+    }
+
+    .menu-item.active {
+      background: linear-gradient(90deg, rgba(212,175,55,0.1) 0%, transparent 100%);
+      border-left-color: var(--dourado);
+      color: var(--dourado-escuro);
+      font-weight: 600;
+    }
+
+    .menu-icon {
+      font-size: 22px;
+      width: 30px;
+      text-align: center;
+    }
+
+    .main-content {
+      margin-left: 280px;
+      padding: 40px 30px;
+      max-width: calc(100% - 280px);
+    }
+
+    .content-section {
+      display: none;
+    }
+
+    .content-section.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .page-header {
+      margin-bottom: 30px;
+    }
+
+    .page-header h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 2.2rem;
+      color: var(--dourado-escuro);
+      margin-bottom: 10px;
+    }
+
+    .page-header p {
+      color: var(--texto-claro);
+      font-size: 1.1rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+      margin-bottom: 40px;
+    }
+
+    .stat-card {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 100px;
+      height: 100px;
+      background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, transparent 70%);
+      border-radius: 50%;
+      transform: translate(30%, -30%);
+    }
+
+    .stat-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 6px 25px rgba(0,0,0,0.1);
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-icon.green { background: rgba(39, 174, 96, 0.1); color: var(--verde); }
+    .stat-icon.yellow { background: rgba(243, 156, 18, 0.1); color: var(--amarelo); }
+    .stat-icon.red { background: rgba(231, 76, 60, 0.1); color: var(--vermelho); }
+    .stat-icon.blue { background: rgba(52, 152, 219, 0.1); color: var(--azul); }
+    .stat-icon.purple { background: rgba(155, 89, 182, 0.1); color: var(--roxo); }
+
+    .stat-info {
+      position: relative;
+      z-index: 1;
+    }
+
+    .stat-info h4 {
+      font-size: 2rem;
+      color: var(--texto);
+      margin-bottom: 5px;
+    }
+
+    .stat-info p {
+      color: var(--texto-claro);
+      font-size: 0.95rem;
+    }
+
+    .content-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 30px;
+      border-radius: 16px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.06);
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 25px;
+    }
+
+    .card-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.5rem;
+      color: var(--dourado-escuro);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .filter-btn {
+      padding: 8px 16px;
+      border: 2px solid var(--cinza-claro);
+      border-radius: 8px;
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .filter-btn.active {
+      background: var(--dourado);
+      color: white;
+      border-color: var(--dourado);
+    }
+
+    .filter-btn:hover {
+      border-color: var(--dourado);
+    }
+
+    .appointment-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 600px;
+      overflow-y: auto;
+      padding-right: 10px;
+    }
+
+    .appointment-card {
+      border: 2px solid var(--cinza-claro);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .appointment-card::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 5px;
+    }
+
+    .appointment-card.confirmed::before { background: var(--verde); }
+    .appointment-card.pending::before { background: var(--amarelo); }
+    .appointment-card.cancelled::before { background: var(--vermelho); }
+
+    .appointment-card:hover {
+      border-color: var(--dourado);
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+    }
+
+    .appointment-time {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--texto);
+      margin-bottom: 12px;
+    }
+
+    .appointment-details {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 15px;
+    }
+
+    .detail-item {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .detail-label {
+      font-size: 0.85rem;
+      color: var(--texto-claro);
+    }
+
+    .detail-value {
+      font-weight: 500;
+      color: var(--texto);
+    }
+
+    .status-badge {
+      display: inline-block;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .status-badge.confirmed { background: rgba(39, 174, 96, 0.1); color: var(--verde); }
+    .status-badge.pending { background: rgba(243, 156, 18, 0.1); color: var(--amarelo); }
+    .status-badge.cancelled { background: rgba(231, 76, 60, 0.1); color: var(--vermelho); }
+
+    .appointment-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 15px;
+      padding-top: 15px;
+      border-top: 1px solid var(--cinza-claro);
+    }
+
+    .action-btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s;
+      font-weight: 500;
+      font-size: 0.9rem;
+    }
+
+    .action-btn.confirm { background: var(--verde); color: white; }
+    .action-btn.cancel { background: transparent; color: var(--vermelho); border: 2px solid var(--vermelho); }
+    .action-btn.view { background: var(--azul); color: white; }
+
+    .action-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    }
+
+    /* Schedule Section */
+    .schedule-grid {
+      display: grid;
+      gap: 15px;
+    }
+
+    .schedule-day {
+      border: 2px solid var(--cinza-claro);
+      border-radius: 12px;
+      padding: 20px;
+      transition: all 0.3s;
+    }
+
+    .schedule-day:hover {
+      border-color: var(--dourado);
+    }
+
+    .schedule-day.active {
+      background: linear-gradient(135deg, rgba(212,175,55,0.05), transparent);
+      border-color: var(--dourado);
+    }
+
+    .day-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 15px;
+    }
+
+    .day-date {
+      font-weight: 600;
+      color: var(--texto);
+      font-size: 1.1rem;
+    }
+
+    .day-count {
+      background: var(--dourado);
+      color: white;
+      padding: 5px 12px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .day-schedule {
+      color: var(--texto-claro);
+      font-size: 0.95rem;
+    }
+
+    /* Messages Section */
+    .message-list {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      max-height: 600px;
+      overflow-y: auto;
+    }
+
+    .message-card {
+      display: flex;
+      gap: 15px;
+      padding: 20px;
+      border: 2px solid var(--cinza-claro);
+      border-radius: 12px;
+      transition: all 0.3s;
+      cursor: pointer;
+      position: relative;
+    }
+
+    .message-card.unread {
+      background: rgba(212,175,55,0.05);
+      border-color: var(--dourado);
+    }
+
+    .message-card.unread::after {
+      content: '';
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      width: 10px;
+      height: 10px;
+      background: var(--azul);
+      border-radius: 50%;
+    }
+
+    .message-card:hover {
+      box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+      border-color: var(--dourado);
+    }
+
+    .message-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--azul), var(--roxo));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: bold;
+      flex-shrink: 0;
+    }
+
+    .message-content {
+      flex: 1;
+    }
+
+    .message-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+
+    .message-sender {
+      font-weight: 600;
+      color: var(--texto);
+    }
+
+    .message-time {
+      font-size: 0.85rem;
+      color: var(--texto-claro);
+    }
+
+    .message-subject {
+      font-weight: 500;
+      color: var(--texto);
+      margin-bottom: 5px;
+    }
+
+    .message-preview {
+      color: var(--texto-claro);
+      font-size: 0.9rem;
+      line-height: 1.5;
+    }
+
+    /* Working Hours Section */
+    .hours-editor {
+      display: grid;
+      gap: 20px;
+    }
+
+    .day-editor {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px;
+      border: 2px solid var(--cinza-claro);
+      border-radius: 12px;
+      transition: all 0.3s;
+    }
+
+    .day-editor:hover {
+      border-color: var(--dourado);
+    }
+
+    .day-name {
+      font-weight: 600;
+      color: var(--texto);
+      min-width: 120px;
+    }
+
+    .time-inputs {
+      display: flex;
+      gap: 15px;
+      align-items: center;
+    }
+
+    .time-inputs input {
+      padding: 10px;
+      border: 2px solid var(--cinza-claro);
+      border-radius: 8px;
+      font-size: 0.95rem;
+    }
+
+    .toggle-switch {
+      position: relative;
+      width: 60px;
+      height: 30px;
+    }
+
+    .toggle-switch input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+
+    .toggle-slider {
+      position: absolute;
+      cursor: pointer;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background-color: var(--cinza-claro);
+      transition: 0.4s;
+      border-radius: 30px;
+    }
+
+    .toggle-slider:before {
+      position: absolute;
+      content: "";
+      height: 22px;
+      width: 22px;
+      left: 4px;
+      bottom: 4px;
+      background-color: white;
+      transition: 0.4s;
+      border-radius: 50%;
+    }
+
+    input:checked + .toggle-slider {
+      background-color: var(--verde);
+    }
+
+    input:checked + .toggle-slider:before {
+      transform: translateX(30px);
+    }
+
+    .save-btn {
+      padding: 15px 30px;
+      background: linear-gradient(135deg, var(--dourado), var(--dourado-escuro));
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: all 0.3s;
+      box-shadow: 0 4px 15px rgba(212,175,55,0.3);
+    }
+
+    .save-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(212,175,55,0.4);
+    }
+
+    @media (max-width: 1200px) {
+      .sidebar {
+        width: 80px;
+      }
+
+      .menu-item span {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 80px;
+        max-width: calc(100% - 80px);
+      }
+
+      .content-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .sidebar {
+        display: none;
+      }
+
+      .main-content {
+        margin-left: 0;
+        max-width: 100%;
+      }
+
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .header-content {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-content">
+      <div class="logo">
+        <div class="logo-icon">+</div>
+        <div class="logo-text">
+          <h1>Informatica Saudável</h1>
+          <p>Painel do Médico</p>
+        </div>
+      </div>
+      <div class="user-info">
+        <div class="notifications" onclick="showSection('messages')">
+          <div class="notification-icon">🔔</div>
+          <div class="notification-badge">5</div>
+        </div>
+        <div class="doctor-profile">
+          <div class="doctor-avatar" id="doctor-avatar">AR</div>
+          <div class="doctor-details">
+            <h3 id="doctor-name">Dr. Alisson Rian</h3>
+            <p id="doctor-specialty">CRM 12345 - Clínico Geral</p>
+          </div>
+        </div>
+        <button class="logout-btn" onclick="logout()">Sair</button>
+      </div>
+    </div>
+  </header>
+
+  <aside class="sidebar">
+    <ul class="sidebar-menu">
+      <li>
+        <div class="menu-item active" onclick="showSection('dashboard')">
+          <span class="menu-icon">📊</span>
+          <span>Dashboard</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('agenda')">
+          <span class="menu-icon">📅</span>
+          <span>Minha Agenda</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('schedule')">
+          <span class="menu-icon">🕐</span>
+          <span>Horários</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('messages')">
+          <span class="menu-icon">✉️</span>
+          <span>Mensagens</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('patients')">
+          <span class="menu-icon">👥</span>
+          <span>Pacientes</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('reports')">
+          <span class="menu-icon">📈</span>
+          <span>Relatórios</span>
+        </div>
+      </li>
+      <li>
+        <div class="menu-item" onclick="showSection('settings')">
+          <span class="menu-icon">⚙️</span>
+          <span>Configurações</span>
+        </div>
+      </li>
+    </ul>
+  </aside>
+
+  <main class="main-content">
+    <!-- Dashboard Section -->
+    <section class="content-section active" id="dashboard">
+      <div class="page-header">
+        <h2>Dashboard</h2>
+        <p id="current-date"></p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon green">✓</div>
+          <div class="stat-info">
+            <h4>12</h4>
+            <p>Consultas Hoje</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon yellow">⏱️</div>
+          <div class="stat-info">
+            <h4>3</h4>
+            <p>Pendentes</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon blue">👥</div>
+          <div class="stat-info">
+            <h4>248</h4>
+            <p>Total Pacientes</p>
+          </div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon purple">⭐</div>
+          <div class="stat-info">
+            <h4>4.9</h4>
+            <p>Avaliação Média</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="content-grid">
+        <div class="card">
+          <div class="card-header">
+            <h3>Próximas Consultas</h3>
+            <div class="filter-buttons">
+              <button class="filter-btn active" onclick="filterAppointments('all')">Todas</button>
+              <button class="filter-btn" onclick="filterAppointments('confirmed')">Confirmadas</button>
+              <button class="filter-btn" onclick="filterAppointments('pending')">Pendentes</button>
+            </div>
+          </div>
+          <div class="appointment-list" id="appointment-list"></div>
+        </div>
+
+        <div>
+          <div class="card" style="margin-bottom: 25px;">
+            <div class="card-header">
+              <h3>Próximos Dias</h3>
+            </div>
+            <div class="schedule-grid">
+              <div class="schedule-day active">
+                <div class="day-header">
+                  <span class="day-date">Hoje - 30/10</span>
+                  <span class="day-count">12</span>
+                </div>
+                <p class="day-schedule">8h às 18h</p>
+              </div>
+              <div class="schedule-day">
+                <div class="day-header">
+                  <span class="day-date">Amanhã - 31/10</span>
+                  <span class="day-count">15</span>
+                </div>
+                <p class="day-schedule">8h às 19h</p>
+              </div>
+              <div class="schedule-day">
+                <div class="day-header">
+                  <span class="day-date">Sexta - 01/11</span>
+                  <span class="day-count">10</span>
+                </div>
+                <p class="day-schedule">8h às 17h</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h3>Mensagens Recentes</h3>
+            </div>
+            <div style="display: flex; flex-direction: column; gap: 15px;">
+              <div class="message-card unread" onclick="showSection('messages')">
+                <div class="message-avatar">AC</div>
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-sender">Ana Costa</span>
+                    <span class="message-time">10min</span>
+                  </div>
+                  <p class="message-preview">Preciso remarcar minha consulta...</p>
+                </div>
+              </div>
+              <div class="message-card" onclick="showSection('messages')">
+                <div class="message-avatar">PL</div>
+                <div class="message-content">
+                  <div class="message-header">
+                    <span class="message-sender">Pedro Lima</span>
+                    <span class="message-time">1h</span>
+                  </div>
+                  <p class="message-preview">Dúvida sobre o tratamento...</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Agenda Section -->
+    <section class="content-section" id="agenda">
+      <div class="page-header">
+        <h2>Minha Agenda</h2>
+        <p>Visualize e gerencie suas consultas</p>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h3>Consultas Agendadas</h3>
+          <div class="filter-buttons">
+            <button class="filter-btn active">Hoje</button>
+            <button class="filter-btn">Semana</button>
+            <button class="filter-btn">Mês</button>
+          </div>
+        </div>
+        <div class="appointment-list" id="full-appointment-list"></div>
+      </div>
